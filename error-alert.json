@@ -1,0 +1,68 @@
+{
+  "name": "Error alert",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "e10e3667-4a27-40c5-8ba3-301e150d6b81",
+      "name": "Error Trigger"
+    },
+    {
+      "parameters": {
+        "fromEmail": "you@example.com",
+        "toEmail": "you@example.com",
+        "subject": "Workflow failed",
+        "emailFormat": "text",
+        "text": "=Workflow: {{ $json.workflow.name }}\nFailed node: {{ $json.execution.lastNodeExecuted }}\nError: {{ $json.execution.error.message }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        224,
+        0
+      ],
+      "id": "5bf88f19-f5b9-4c3a-9646-cd9ee76b4a6e",
+      "name": "Send an Email",
+      "webhookId": "5345ce4f-a4e3-41c5-8723-34859d0c0ce8",
+      "credentials": {
+        "smtp": {
+          "id": "XDJdboMEgMCXcYUz",
+          "name": "SMTP account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Error Trigger": {
+      "main": [
+        [
+          {
+            "node": "Send an Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "11ad65dc-30d1-4295-a619-e86fbd14e112",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "fa5ad0588345a17ca3e1fc217f898b5e9d3cea45fe04be5273d7255d99418745"
+  },
+  "nodeGroups": [],
+  "id": "XY8PYZSR6NbmJo5x",
+  "tags": []
+}

@@ -1,0 +1,293 @@
+{
+  "name": "My workflow 2",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "Funding enquiry",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Company name"
+            },
+            {
+              "fieldLabel": "Email",
+              "fieldType": "email"
+            },
+            {
+              "fieldLabel": "What is your project about?"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.8,
+      "position": [
+        0,
+        0
+      ],
+      "id": "54bca775-383d-40b8-94d0-5c4d8f92fc25",
+      "name": "On form submission",
+      "webhookId": "69dae204-8dea-45da-9111-257fa2fac8c4"
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "models/gemini-3-flash-preview"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "=Read the company name and project below.\nReturn JSON with these keys: company_name, project_summary, funding_topic.\nproject_summary: one short sentence.\nfunding_topic: the area of funding that fits the project.\nIf something is unknown, write \"unknown\". Do not guess.\n\nCompany:{{ $json['Company name'] }}\nProject:{{ $json['What is your project about?'] }}"
+            }
+          ]
+        },
+        "jsonOutput": true,
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        224,
+        0
+      ],
+      "id": "d5fabff4-5023-49d8-8132-2898d7bed4ff",
+      "name": "Message a model",
+      "retryOnFail": true,
+      "waitBetweenTries": 5000,
+      "credentials": {
+        "googlePalmApi": {
+          "id": "6cugE1N226gXTlfn",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "={{ $json.content.parts[0].text }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        576,
+        0
+      ],
+      "id": "686750da-00e1-42eb-9262-59cdc9f524a8",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "value": "HG3RkCgKW4Vr10gw",
+          "mode": "list",
+          "cachedResultName": "Enquiries",
+          "cachedResultUrl": "/projects/FoyXdkPY1AinWqiE/datatables/HG3RkCgKW4Vr10gw"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "company_name": "={{ $json.company_name }}",
+            "project_summary": "={{ $json.project_summary }}",
+            "funding_topic": "={{ $json.funding_topic }}",
+            "email": "={{ $('On form submission').item.json.Email }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "company_name",
+              "displayName": "company_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "email",
+              "displayName": "email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "project_summary",
+              "displayName": "project_summary",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "funding_topic",
+              "displayName": "funding_topic",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        800,
+        0
+      ],
+      "id": "c63a1cb7-014f-4043-bb93-856796e04519",
+      "name": "Insert row"
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "models/gemini-3-flash-preview"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "=Write a short, polite email reply in German to a company that sent us a funding enquiry.\nThank them, mention their project in one sentence, and say we will contact them soon.\nDo not promise any funding. Use \"Sie\". Sign as \"Ihr Beratungsteam\".\nWrite only the email body. Do not include a subject line.\nCompany: {{ $json.company_name }}\nProject:{{ $json.project_summary }}\nTopic:{{ $json.funding_topic }} \n"
+            }
+          ]
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        1040,
+        0
+      ],
+      "id": "a4dbbcd0-dfed-42ad-9101-237252a1f4a0",
+      "name": "Message a model1",
+      "retryOnFail": true,
+      "waitBetweenTries": 1000,
+      "credentials": {
+        "googlePalmApi": {
+          "id": "6cugE1N226gXTlfn",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "fromEmail": "you@example.com",
+        "toEmail": "you@example.com",
+        "subject": "Draft for review: funding enquiry",
+        "emailFormat": "text",
+        "text": "={{ $json.content.parts[0].text }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        1392,
+        0
+      ],
+      "id": "1cf35c7e-ebde-41f2-a531-a6e63f3d531e",
+      "name": "Send an Email",
+      "webhookId": "20418caf-c592-44fb-bd49-9646a2b4d6d6",
+      "credentials": {
+        "smtp": {
+          "id": "XDJdboMEgMCXcYUz",
+          "name": "SMTP account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "On form submission": {
+      "main": [
+        [
+          {
+            "node": "Message a model",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Message a model": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Insert row",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Insert row": {
+      "main": [
+        [
+          {
+            "node": "Message a model1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Message a model1": {
+      "main": [
+        [
+          {
+            "node": "Send an Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "timeSavedMode": "fixed",
+    "timezone": "Europe/Berlin",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false,
+    "errorWorkflow": "XY8PYZSR6NbmJo5x"
+  },
+  "versionId": "7781f287-f8b0-49d5-bab3-0a3f426a7a5e",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "fa5ad0588345a17ca3e1fc217f898b5e9d3cea45fe04be5273d7255d99418745"
+  },
+  "nodeGroups": [],
+  "id": "43VrckqAgdWyE6T0",
+  "tags": []
+}
